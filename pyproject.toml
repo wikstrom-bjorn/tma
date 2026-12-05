@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tma"
+version = "0.1.0"
+description = "Teach Me Anything – wide context, deeper learning"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Björn Wikström" }]
+keywords = ["learning", "tutoring", "retrieval", "adhd", "llm"]
+
+[project.scripts]
+tma = "tma:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tma.py"]

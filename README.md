@@ -2,14 +2,32 @@
 
 Wide context, deeper learning.
 
-Ett protokoll (och en liten körbar version) för att lära sig vad som helst från ett
-ämne, en bok, en video eller en podd: börja i frontlinjen, välj tre ankare, öppna
-grunder bara när en checkpoint visar att de behövs.
+A protocol (and a small implementation) for learning anything from a topic, a book,
+a video or a podcast: start at the frontier, pick three anchors, open the foundations
+only when a checkpoint shows they are needed.
+
+## Install
 
 ```sh
-python3 tma.py "svarta håls kantfysik"
-python3 tma.py --from dokument.md --depth 2
+uv tool install .        # from this folder – puts `tma` on PATH
 ```
 
-Se [PROTOCOL.md](PROTOCOL.md) för principer, lärarkartans format och leverabler.
-Kräver Ollama lokalt; inga andra beroenden.
+Requires Python 3.11+. A model is optional: Ollama locally, or Codex/Claude via their CLI.
+
+## Use
+
+```sh
+tma "black hole edge physics"                    # a learning map
+tma --from document.md --depth 2                  # from a file
+tma --provider codex "topic"                      # frontier model via CLI
+tma --dialog learning-map-2026-12-05.md           # run the dialogue loop
+```
+
+## Test
+
+```sh
+python3 -B -m unittest -q test_tma
+```
+
+See [PROTOCOL.md](PROTOCOL.md) for the principles, the map format and deliverables,
+and [WORKFLOW.md](WORKFLOW.md) for the six stages of one run.

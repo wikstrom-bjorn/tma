@@ -1,2 +1,4 @@
 learning-map-*.md
 *.wav
+dist/
+__pycache__/
