@@ -71,10 +71,10 @@ without getting stuck at the frontier or drowning in fundamentals.
 
 | File | Content |
 |---|---|
-| `larkarta.md` | frontier, anchors, checkpoints, dialogue material |
-| `roster/*.wav` | narration per level (local TTS, optional) |
+| `learning-map.md` | frontier, anchors, checkpoints, dialogue material |
+| `audio/*.wav` | narration per level (local TTS, optional) |
 | `visuals/*.png` | one pixel card per level (optional) |
-| `svar.jsonl` | the learner's checkpoint answers, for resuming and adaptation |
+| `answers.jsonl` | the learner's checkpoint answers, for resuming and adaptation |
 
 ## Why the frontier first (rationale)
 
