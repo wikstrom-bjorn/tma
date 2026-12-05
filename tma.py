@@ -11,6 +11,7 @@ Codex or Claude CLI (no API key needed).
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import subprocess
 import sys
@@ -89,13 +90,105 @@ EXTRACT_SYSTEM = "You extract structure from a document. Answer with JSON only."
 ASSESS_SYSTEM = "You are a strict but fair teacher assessing a learner's own formulation. Answer with JSON only."
 
 
-def dialog(map_path: Path, model: str, provider: str) -> int:
-    text = map_path.read_text(encoding="utf-8")
-    items = json_ask(
+def extract_items(text: str, model: str, provider: str) -> list[dict]:
+    return json_ask(
         "Read this TMA learning map. Return ONLY a JSON list of objects with the keys "
         "anchor, checkpoint and gap – one per anchor, using the map's own words.\n\n" + text,
         model, provider, EXTRACT_SYSTEM,
     )
+
+
+def assess(anchor: str, checkpoint: str, answer: str, model: str, provider: str) -> dict:
+    return json_ask(
+        f"Anchor: {anchor}\nCheckpoint: {checkpoint}\nLearner's answer: {answer}\n\n"
+        "Judge only whether the learner's own formulation shows understanding. "
+        'Return ONLY JSON: {"verdict":"right|partial|wrong","feedback":"one or two sentences in English","next":"up|refine|down"}',
+        model, provider, ASSESS_SYSTEM,
+    )
+
+
+def serve(map_path: Path, model: str, provider: str, port: int = 8765) -> int:
+    """Lokal HTML-yta: visar ankare, tar emot svar, bedömer och loggar."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import parse_qs
+
+    text = map_path.read_text(encoding="utf-8")
+    items = extract_items(text, model, provider)
+    if not isinstance(items, list) or not items:
+        print("no checkpoints found in the map", file=sys.stderr)
+        return 1
+    log = map_path.parent / "answers.jsonl"
+    last: dict = {}
+
+    page_style = ("font:17px/1.6 Georgia,serif;max-width:46rem;margin:3rem auto;"
+                  "padding:0 1rem;background:#fbfaf7;color:#1b1b1b")
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            parts = [f"<!doctype html><html lang='en'><meta charset='utf-8'><title>TMA</title>",
+                     f"<body style='{page_style}'>",
+                     f"<h1>{html.escape(map_path.stem)}</h1>"]
+            if last:
+                parts.append(
+                    f"<div style='border-left:3px solid #19418c;padding:.5rem 1rem;margin:1rem 0'>"
+                    f"<strong>{html.escape(str(last.get('verdict', '')))}</strong> "
+                    f"{html.escape(str(last.get('feedback', '')))}</div>"
+                )
+            for i, item in enumerate(items):
+                parts.append(
+                    f"<h2>{html.escape(str(item.get('anchor', '')))}</h2>"
+                    f"<p>{html.escape(str(item.get('checkpoint', '')))}</p>"
+                    f"<form method='post' action='/answer'>"
+                    f"<input type='hidden' name='i' value='{i}'>"
+                    f"<textarea name='answer' rows='3' style='width:100%;font:inherit'></textarea>"
+                    f"<button style='font:inherit;margin-top:.3rem'>Answer</button></form>"
+                )
+            parts.append("</body></html>")
+            data = "".join(parts).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            form = parse_qs(self.rfile.read(length).decode())
+            try:
+                index = int(form.get("i", ["0"])[0])
+            except ValueError:
+                index = 0
+            answer = (form.get("answer", [""])[0]).strip()
+            if answer and 0 <= index < len(items):
+                item = items[index]
+                try:
+                    verdict = assess(str(item.get("anchor", "")), str(item.get("checkpoint", "")),
+                                     answer, model, provider)
+                except SystemExit as error:
+                    verdict = {"verdict": "error", "feedback": str(error), "next": "refine"}
+                last.clear()
+                last.update(verdict)
+                record = {"anchor": item.get("anchor"), "checkpoint": item.get("checkpoint"),
+                          "answer": answer, "verdict": verdict.get("verdict"),
+                          "next": verdict.get("next"),
+                          "gap_opened": verdict.get("verdict") == "wrong"}
+                with log.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            self.send_response(303)
+            self.send_header("Location", "/")
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    print(f"http://localhost:{port}", file=sys.stderr)
+    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    return 0
+
+
+def dialog(map_path: Path, model: str, provider: str) -> int:
+    text = map_path.read_text(encoding="utf-8")
+    items = extract_items(text, model, provider)
     if not isinstance(items, list) or not items:
         print("no checkpoints found in the map", file=sys.stderr)
         return 1
@@ -111,12 +204,7 @@ def dialog(map_path: Path, model: str, provider: str) -> int:
             break
         if not answer:
             continue
-        verdict = json_ask(
-            f"Anchor: {anchor}\nCheckpoint: {checkpoint}\nLearner's answer: {answer}\n\n"
-            "Judge only whether the learner's own formulation shows understanding. "
-            'Return ONLY JSON: {"verdict":"right|partial|wrong","feedback":"one or two sentences in English","next":"up|refine|down"}',
-            model, provider, ASSESS_SYSTEM,
-        )
+        verdict = assess(anchor, checkpoint, answer, model, provider)
         print(f"\n[{verdict.get('verdict', '?')}] {verdict.get('feedback', '')}")
         if verdict.get("verdict") == "wrong" and gap:
             print(f"\nGap: {gap}")
@@ -150,8 +238,13 @@ def main() -> int:
                         help="how many foundation levels to prepare per anchor (default 2)")
     parser.add_argument("--dialog", type=Path, metavar="MAP",
                         help="run the dialogue loop on an existing learning map")
+    parser.add_argument("--serve", type=Path, metavar="MAP",
+                        help="serve the dialogue as a local HTML page")
+    parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
 
+    if args.serve:
+        return serve(args.serve, args.model, args.provider, args.port)
     if args.dialog:
         return dialog(args.dialog, args.model, args.provider)
 
