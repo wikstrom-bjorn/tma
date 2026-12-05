@@ -35,6 +35,16 @@ class Checks(unittest.TestCase):
             with mock.patch.object(tma, "json_ask", return_value=[]):
                 self.assertEqual(tma.dialog(mapa, "m", "ollama"), 1)
 
+    def test_extract_items_caches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "map.anchors.json"
+            with mock.patch.object(tma, "json_ask", return_value=[{"anchor": "A1"}]) as m:
+                first = tma.extract_items("text", "m", "ollama", cache=cache)
+                second = tma.extract_items("text", "m", "ollama", cache=cache)
+            self.assertEqual(first, [{"anchor": "A1"}])
+            self.assertEqual(second, [{"anchor": "A1"}])
+            self.assertEqual(m.call_count, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

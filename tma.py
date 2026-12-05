@@ -90,12 +90,20 @@ EXTRACT_SYSTEM = "You extract structure from a document. Answer with JSON only."
 ASSESS_SYSTEM = "You are a strict but fair teacher assessing a learner's own formulation. Answer with JSON only."
 
 
-def extract_items(text: str, model: str, provider: str) -> list[dict]:
-    return json_ask(
+def extract_items(text: str, model: str, provider: str, cache: Path | None = None) -> list[dict]:
+    if cache and cache.exists():
+        try:
+            return json.loads(cache.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    items = json_ask(
         "Read this TMA learning map. Return ONLY a JSON list of objects with the keys "
         "anchor, checkpoint and gap – one per anchor, using the map's own words.\n\n" + text,
         model, provider, EXTRACT_SYSTEM,
     )
+    if cache and isinstance(items, list):
+        cache.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return items
 
 
 def assess(anchor: str, checkpoint: str, answer: str, model: str, provider: str) -> dict:
@@ -113,7 +121,7 @@ def serve(map_path: Path, model: str, provider: str, port: int = 8765) -> int:
     from urllib.parse import parse_qs
 
     text = map_path.read_text(encoding="utf-8")
-    items = extract_items(text, model, provider)
+    items = extract_items(text, model, provider, cache=map_path.with_suffix(".anchors.json"))
     if not isinstance(items, list) or not items:
         print("no checkpoints found in the map", file=sys.stderr)
         return 1
