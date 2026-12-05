@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import urllib.request
 from datetime import date
@@ -31,7 +32,19 @@ wide context först, deeper learning på begäran.
 - Svara på svenska, i markdown, enligt strukturen i TMA-protokollet (avsnitt 0-5)."""
 
 
-def ask(model: str, prompt: str) -> str:
+def ask(prompt: str, model: str, provider: str) -> str:
+    if provider in ("codex", "claude"):
+        folder = Path("/tmp/opencode/tma-cli")
+        folder.mkdir(parents=True, exist_ok=True)
+        full = SYSTEM + "\n\n" + prompt + "\n\nSvara endast med markdown-texten. Skapa inga filer."
+        if provider == "codex":
+            cmd = ["codex", "exec", "-s", "read-only", "--skip-git-repo-check", "-C", str(folder), full]
+        else:
+            cmd = ["claude", "-p", full]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1200)
+        if proc.returncode != 0:
+            raise SystemExit(f"{provider} misslyckades: {(proc.stderr or proc.stdout).strip()[-500:]}")
+        return proc.stdout.strip()
     body = {
         "model": model, "stream": False, "think": False,
         "options": {"temperature": 0.2, "num_predict": 4096},
@@ -61,6 +74,8 @@ def main() -> int:
     parser.add_argument("topic", nargs="?", help="ämne eller fråga")
     parser.add_argument("--from", dest="source", type=Path, help="läs från en .md/.txt-fil")
     parser.add_argument("--model", default="qwen3.5")
+    parser.add_argument("--provider", choices=("ollama", "codex", "claude"), default="ollama",
+                        help="vem som kör modellen (standard: ollama)")
     parser.add_argument("--out", type=Path, help="skriv till fil (standard: larkarta-<datum>.md)")
     parser.add_argument("--depth", type=int, default=2, choices=(1, 2, 3),
                         help="hur många grundnivåer som förbereds per ankare (standard 2)")
@@ -84,11 +99,12 @@ def main() -> int:
 
     print("# arbetar …", file=sys.stderr)
     try:
-        answer = ask(args.model, prompt)
+        answer = ask(prompt, args.model, args.provider)
     except SystemExit as error:
         print(str(error), file=sys.stderr)
         return 1
-    header = f"<!-- TMA · modell {args.model} · {date.today().isoformat()} -->\n\n"
+    label = f"ollama {args.model}" if args.provider == "ollama" else args.provider
+    header = f"<!-- TMA · {label} · {date.today().isoformat()} -->\n\n"
     out = args.out or Path(f"larkarta-{date.today().isoformat()}.md")
     out.write_text(header + answer + "\n", encoding="utf-8")
     print(out)
