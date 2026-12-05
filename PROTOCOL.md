@@ -2,89 +2,97 @@
 
 Wide context, deeper learning.
 
-Ett protokoll för att lära sig *vad som helst* från en källa (ämne, bok, video, podd)
-utan att fastna i frontlinjen eller drunkna i grunder.
+A protocol for learning *anything* from a source (a topic, a book, a video, a podcast)
+without getting stuck at the frontier or drowning in fundamentals.
 
-## Grundprinciper
+## Core principles
 
-1. **Frontlinjen först.** Börja med varför ämnet finns, vad som är levande och omtvistat,
-   och vad man kan göra med det. Grunderna blir motiverade av frontlinjen, inte tvärtom.
-2. **En fråga i taget.** Aldrig en läsvägg. Varje steg är en liten yta med ett tydligt mål.
-3. **Nedstigning på begäran.** Varje begrepp i frontlinjen är en *lucka* som kan öppnas
-   till en grundnivå – bara när användaren behöver den.
-4. **Retrieval före förklaring.** En checkpoint kräver att användaren själv formulerar –
-   igenkänning räknas inte som förståelse.
-5. **Källtrohet.** Påståenden om en källa ska gå att spåra till den. Osäkerhet märks.
-   Referenser hittas aldrig på.
-6. **Adaptivt djup.** Ett rätt svar går uppåt (fler nyanser, fler konflikter), ett fel går
-   nedåt (grund, analogi, exempel). Användarens svar styr, inte en fast sekvens.
-7. **Små lärdomar.** En nivå per lektion, ca 5–10 minuter i text, ljud eller bild.
-8. **Visuals bär struktur.** Ett diagram visar en relation, inte dekoration.
-9. **Allt sparas.** Lärarkarta, svar och öppnade luckor sparas så arbetet kan återupptas.
+1. **The frontier first.** Start with why the subject exists, what is alive and contested,
+   and what one can do with it. Fundamentals become motivated by the frontier, not the reverse.
+2. **One question at a time.** Never a wall of text. Each step is a small surface with a clear goal.
+3. **Descend on request.** Every concept in the frontier is a *gap* that can be opened down
+   to a foundational level – only when the learner needs it.
+4. **Retrieval before explanation.** A checkpoint requires the learner to formulate something
+   themselves – recognition does not count as understanding.
+5. **Source fidelity.** Claims about a source must be traceable to it. Uncertainty is marked.
+   References are never invented.
+6. **Adaptive depth.** A correct answer goes up (more nuance, more conflict), a wrong answer
+   goes down (foundation, analogy, example). The learner's answer steers, not a fixed sequence.
+7. **Small lessons.** One level per lesson, about 5–10 minutes in text, audio or image.
+8. **Visuals carry structure.** A diagram shows a relation, not decoration.
+9. **Everything is saved.** The learning map, answers and opened gaps are stored so work can resume.
 
-## Lärarkartan (format)
+## The learning map (format)
 
 ```markdown
-# <Ämne>
+# <Subject>
 
-## 0. Källa och avgränsning
-- Källa: <fil/URL/ämne>
-- Vad detta är: <en rad>
-- Vad det inte är: <en rad>
+## 0. Source and scope
+- Source: <file/URL/topic>
+- What this is: <one line>
+- What it is not: <one line>
 
-## 1. Frontlinje (wide context)
-- Varför finns detta? <problem som det svarar på>
-- Vad är levande? <frågor som inte är avgjorda>
-- Vad kan man göra med det? <användning>
-- Tre ankare: <begrepp> – <begrepp> – <begrepp>
+## 1. Frontier (wide context)
+- Why does this exist? <the problem it answers>
+- What is alive? <questions that are not settled>
+- What can one do with it? <use>
+- Three anchors: <concept> – <concept> – <concept>
 
-## 2. Begrepp (deeper learning, per ankare)
-### <begrepp 1>
-- Kort förklaring:
-- Analogi:
-- Checkpoint: <fråga som kräver egen formulering>
-- Grund som kan öppnas: <vad som behövs om svaret blir fel>
+## 2. Concepts (deeper learning, per anchor)
+### <concept 1>
+- Short explanation:
+- Analogy:
+- Checkpoint: <a question that demands your own formulation>
+- Gap that can be opened: <what is needed if the answer is wrong>
 
-## 3. Grunder (på begäran)
-<fylls bara om en checkpoint misslyckas>
+## 3. Foundations (on request)
+<filled only when a checkpoint fails>
 
-## 4. Dialogunderlag (för en AI-persona)
-- Frågor att ställa, i ökande svårighet:
-- Vanliga missförstånd:
-- Vad som är svårt att förstå och varför:
+## 4. Dialogue material (for an AI persona)
+- Questions to ask, in increasing difficulty:
+- Common misconceptions:
+- What is hard to understand, and why:
 
-## 5. Nästa steg
-- Att läsa / lyssna på:
-- Att göra:
+## 5. Next steps
+- To read / listen to:
+- To do:
 ```
 
-## Regler för innehållet
+## Content rules
 
-- Inga påhittade referenser, siffror eller citat. Osäkert markeras som osäkert.
-- Om källan är en bok/video/podd: skilj på *vad källan säger* och *allmän kunskap*
-  (`KÄLLA` / `UTANFÖR KÄLLA`).
-- En checkpoint ska gå att bedöma: antingen innehåller svaret de centrala orden,
-  eller så avgör användaren själv om det var rätt.
-- En lucka öppnas bara när användaren ber om det eller missar sin checkpoint.
+- No invented references, numbers or quotations. Uncertainty is marked as uncertainty.
+- When the source is a book, video or podcast: separate *what the source says* from
+  *general knowledge* (`SOURCE` / `OUTSIDE SOURCE`).
+- A checkpoint must be assessable: either the answer contains the central terms, or the
+  learner decides for themselves whether it was right.
+- A gap opens only when the learner asks, or misses their checkpoint.
 
-## Leverabler
+## Deliverables
 
-| Fil | Innehåll |
+| File | Content |
 |---|---|
-| `larkarta.md` | frontlinje, ankare, checkpoints, dialogunderlag |
-| `roster/*.wav` | inläsning per nivå (lokal TTS, valfritt) |
-| `visuals/*.png` | ett pixelkort per nivå (valfritt) |
-| `svar.jsonl` | användarens checkpoint-svar, för återupptagning och anpassning |
+| `larkarta.md` | frontier, anchors, checkpoints, dialogue material |
+| `roster/*.wav` | narration per level (local TTS, optional) |
+| `visuals/*.png` | one pixel card per level (optional) |
+| `svar.jsonl` | the learner's checkpoint answers, for resuming and adaptation |
 
-## Varför frontlinjen först (motivering)
+## Why the frontier first (rationale)
 
-Målet är inte att täcka grunder, utan att bygga nyfikenhet med en **konkret insikt om vad slutet är**: vad man kan göra, se eller förstå när man är klar.
+The goal is not to cover fundamentals, but to build curiosity with a **concrete insight
+into what the end is**: what one can do, see or understand when finished.
 
-- **ADHD:** drivs av intresse, nyhet, utmaning och brådska – inte av "det är nyttigt". En abstrakt grund utan mål tappar engagemanget; frontlinjen med ett tydligt slutmål håller det vid liv.
-- **AuDHD:** dragningen mot nyhet (ADHD) lever samtidigt med behovet av förutsägbarhet och kontroll (autism). Därför: **samma struktur varje gång, nytt innehåll varje gång** – igenkännbar form, nytt material.
-- **Arbetsminne:** en nivå i taget, korta loopar och omedelbar återkoppling. Ingen lång kedja innan en checkpoint.
-- **Nedstigningen ska sluta i en vinst** – en lucka som öppnats är en avslutad liten cykel, inte början på en lång kurs.
+- **ADHD:** driven by interest, novelty, challenge and urgency – not by "it is useful".
+  An abstract foundation without a goal loses engagement; the frontier with a clear
+  destination keeps it alive.
+- **AuDHD:** the pull toward novelty (ADHD) coexists with a need for predictability and
+  control (autism). Hence: **the same structure every time, new content every time** –
+  a recognisable form, new material.
+- **Working memory:** one level at a time, short loops and immediate feedback.
+  No long chain before a checkpoint.
+- **A descent should end in a win** – an opened gap is a completed small cycle, not the
+  start of a long course.
 
-Invariant: *entry = hög nivå med konkret slutmål; varje steg = kort och avslutat.*
+Invariant: *entry = a high level with a concrete destination; every step = short and finished.*
 
-Detta ersätter inte frågan om förkunskap – men för den här användaren är motivation och arbetsminne den avgörande begränsningen, inte kompetensnivå.
+This does not settle the question of prior knowledge – but for this learner, motivation
+and working memory are the binding constraints, not competence level.
