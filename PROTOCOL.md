@@ -75,3 +75,16 @@ utan att fastna i frontlinjen eller drunkna i grunder.
 | `roster/*.wav` | inläsning per nivå (lokal TTS, valfritt) |
 | `visuals/*.png` | ett pixelkort per nivå (valfritt) |
 | `svar.jsonl` | användarens checkpoint-svar, för återupptagning och anpassning |
+
+## Varför frontlinjen först (motivering)
+
+Målet är inte att täcka grunder, utan att bygga nyfikenhet med en **konkret insikt om vad slutet är**: vad man kan göra, se eller förstå när man är klar.
+
+- **ADHD:** drivs av intresse, nyhet, utmaning och brådska – inte av "det är nyttigt". En abstrakt grund utan mål tappar engagemanget; frontlinjen med ett tydligt slutmål håller det vid liv.
+- **AuDHD:** dragningen mot nyhet (ADHD) lever samtidigt med behovet av förutsägbarhet och kontroll (autism). Därför: **samma struktur varje gång, nytt innehåll varje gång** – igenkännbar form, nytt material.
+- **Arbetsminne:** en nivå i taget, korta loopar och omedelbar återkoppling. Ingen lång kedja innan en checkpoint.
+- **Nedstigningen ska sluta i en vinst** – en lucka som öppnats är en avslutad liten cykel, inte början på en lång kurs.
+
+Invariant: *entry = hög nivå med konkret slutmål; varje steg = kort och avslutat.*
+
+Detta ersätter inte frågan om förkunskap – men för den här användaren är motivation och arbetsminne den avgörande begränsningen, inte kompetensnivå.
