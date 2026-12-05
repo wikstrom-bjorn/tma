@@ -33,11 +33,11 @@ wide context first, deeper learning on request.
 - Answer in English, in markdown, following the TMA protocol structure (sections 0-5)."""
 
 
-def ask(prompt: str, model: str, provider: str) -> str:
+def ask(prompt: str, model: str, provider: str, system: str = SYSTEM) -> str:
     if provider in ("codex", "claude"):
         folder = Path("/tmp/opencode/tma-cli")
         folder.mkdir(parents=True, exist_ok=True)
-        full = SYSTEM + "\n\n" + prompt + "\n\nAnswer with the markdown text only. Do not create any files."
+        full = system + "\n\n" + prompt + "\n\nAnswer with the markdown text only. Do not create any files."
         if provider == "codex":
             cmd = ["codex", "exec", "-s", "read-only", "--skip-git-repo-check", "-C", str(folder), full]
         else:
@@ -50,7 +50,7 @@ def ask(prompt: str, model: str, provider: str) -> str:
         "model": model, "stream": False, "think": False,
         "options": {"temperature": 0.2, "num_predict": 4096},
         "messages": [
-            {"role": "system", "content": SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
     }
@@ -69,6 +69,74 @@ def ask(prompt: str, model: str, provider: str) -> str:
     return data["message"]["content"].strip()
 
 
+def strip_fence(text: str) -> str:
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else text
+        text = text.rsplit("```", 1)[0]
+    return text.strip()
+
+
+def json_ask(prompt: str, model: str, provider: str, system: str):
+    raw = ask(prompt, model, provider, system=system)
+    try:
+        return json.loads(strip_fence(raw))
+    except json.JSONDecodeError as error:
+        raise SystemExit(f"the model did not return valid JSON: {error}\n{raw[:300]}")
+
+
+EXTRACT_SYSTEM = "You extract structure from a document. Answer with JSON only."
+ASSESS_SYSTEM = "You are a strict but fair teacher assessing a learner's own formulation. Answer with JSON only."
+
+
+def dialog(map_path: Path, model: str, provider: str) -> int:
+    text = map_path.read_text(encoding="utf-8")
+    items = json_ask(
+        "Read this TMA learning map. Return ONLY a JSON list of objects with the keys "
+        "anchor, checkpoint and gap – one per anchor, using the map's own words.\n\n" + text,
+        model, provider, EXTRACT_SYSTEM,
+    )
+    if not isinstance(items, list) or not items:
+        print("no checkpoints found in the map", file=sys.stderr)
+        return 1
+    records = []
+    for n, item in enumerate(items, 1):
+        anchor = item.get("anchor", f"Anchor {n}")
+        checkpoint = item.get("checkpoint", "")
+        gap = item.get("gap", "")
+        print(f"\n## {anchor}\n\n{checkpoint}\n")
+        try:
+            answer = input("> ").strip()
+        except EOFError:
+            break
+        if not answer:
+            continue
+        verdict = json_ask(
+            f"Anchor: {anchor}\nCheckpoint: {checkpoint}\nLearner's answer: {answer}\n\n"
+            "Judge only whether the learner's own formulation shows understanding. "
+            'Return ONLY JSON: {"verdict":"right|partial|wrong","feedback":"one or two sentences in English","next":"up|refine|down"}',
+            model, provider, ASSESS_SYSTEM,
+        )
+        print(f"\n[{verdict.get('verdict', '?')}] {verdict.get('feedback', '')}")
+        if verdict.get("verdict") == "wrong" and gap:
+            print(f"\nGap: {gap}")
+        records.append({
+            "anchor": anchor, "checkpoint": checkpoint, "answer": answer,
+            "verdict": verdict.get("verdict"), "next": verdict.get("next"),
+            "gap_opened": bool(verdict.get("verdict") == "wrong" and gap),
+        })
+    if records:
+        log = map_path.parent / "answers.jsonl"
+        with log.open("a", encoding="utf-8") as handle:
+            for record in records:
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        print(f"\n{len(records)} answers recorded in {log}")
+    right = sum(1 for r in records if r["verdict"] == "right")
+    print(f"Summary: {right}/{len(records)} right, "
+          f"{sum(1 for r in records if r['gap_opened'])} gaps opened.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="tma", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -80,7 +148,12 @@ def main() -> int:
     parser.add_argument("--out", type=Path, help="write to file (default: learning-map-<date>.md)")
     parser.add_argument("--depth", type=int, default=2, choices=(1, 2, 3),
                         help="how many foundation levels to prepare per anchor (default 2)")
+    parser.add_argument("--dialog", type=Path, metavar="MAP",
+                        help="run the dialogue loop on an existing learning map")
     args = parser.parse_args()
+
+    if args.dialog:
+        return dialog(args.dialog, args.model, args.provider)
 
     if args.source:
         try:
