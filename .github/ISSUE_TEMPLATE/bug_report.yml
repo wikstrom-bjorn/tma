@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible problem with TMA.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include private source text, personal data, API keys, or credentials.
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Describe the behavior you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include the exact error message, with secrets removed.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ...
+        2. Open ...
+        3. Submit ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TMA version or commit
+      placeholder: "0.1.0 or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python version and operating system
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider/model (if relevant)
+      placeholder: "Ollama + model name; never include API keys"

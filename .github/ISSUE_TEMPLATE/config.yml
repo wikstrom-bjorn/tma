@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the roadmap
+    url: https://github.com/wikstrom-bjorn/tma/blob/main/ROADMAP.md
+    about: Check planned work before proposing a broad feature.
+  - name: Report a security vulnerability privately
+    url: https://github.com/wikstrom-bjorn/tma/security/advisories/new
+    about: Do not disclose exploitable security issues in public.

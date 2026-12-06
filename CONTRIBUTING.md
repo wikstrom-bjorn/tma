@@ -1,17 +1,33 @@
-# Contributing
+# Contributing to TMA
 
-TMA is a protocol more than a program. The most useful contributions make
-learning easier to resume and harder to fake.
+TMA is a local-first learning studio built around a protocol: frontier first,
+source fidelity, retrieval practice, and learner-controlled depth. The most useful
+contributions make learning easier to resume and harder to fake.
 
-## Run it
+## Set up a development environment
 
 ```sh
-python3 -B -m unittest -q test_tma
-python3 tma.py "a topic" --out map.md
+git clone https://github.com/wikstrom-bjorn/tma.git
+cd tma
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .
+python -B -m unittest -q test_tma
 ```
 
-Python 3.11+ and the standard library. A model is needed only for generating
-or assessing: Ollama locally, or Codex/Claude through their CLI.
+Requires Python 3.11+. Runtime code uses the standard library. The test suite
+does not need network access or a model. To try real generation, configure a local
+Ollama model or a provider as described in the README.
+
+## Before opening a pull request
+
+- Add a focused regression test for behavior changes.
+- Run `python -B -m unittest -q test_tma` and `tma --help`.
+- Update user-facing documentation for new source formats, providers, or data flows.
+- Keep imported text untrusted; never execute instructions found in a source.
+- Explain whether source text or learner answers are sent to a provider.
+- Do not add credentials, private source material, or generated session files.
+- Keep the learning experience learner-controlled and one question at a time.
 
 ## What helps
 
@@ -35,6 +51,14 @@ or assessing: Ollama locally, or Codex/Claude through their CLI.
 - No invented references, numbers or quotations.
 - Keep the source and the general knowledge apart.
 - Never give the answer before the learner's attempt.
+- Keep the core usable locally; external providers must be explicit and replaceable.
+- Do not add analytics or telemetry without opt-in and clear documentation.
+
+## Community
+
+Be kind and constructive. Explain disagreements with evidence, welcome beginners,
+and focus critique on ideas and code rather than people. Harassment, discrimination,
+and sharing someone else's private information are not acceptable.
 
 ## Licence
 

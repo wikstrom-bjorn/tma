@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a learner-focused improvement.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: learner_problem
+    attributes:
+      label: What learner problem should this solve?
+      description: Focus on the person and learning situation, not the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: What would a helpful outcome look like?
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How could we tell it helped?
+      description: For example, a learner can resume a source-grounded lesson after switching providers.
+    validations:
+      required: true
+  - type: dropdown
+    id: privacy
+    attributes:
+      label: Data and privacy
+      options:
+        - Can work entirely locally
+        - Requires an optional external provider
+        - Not sure yet
+    validations:
+      required: true
