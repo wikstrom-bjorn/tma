@@ -5,6 +5,18 @@ Wide context, deeper learning.
 A protocol for learning *anything* from a source (a topic, a book, a video, a podcast)
 without getting stuck at the frontier or drowning in fundamentals.
 
+## Source intake
+
+Start from a topic/question, a local text/HTML/EPUB/PDF file, a caption transcript,
+a public HTML page, or an RSS/Atom feed. YouTube captions can be fetched with `yt-dlp`;
+PDFs require `pdftotext`. Podcast audio and scanned PDFs need a transcript/OCR step
+before TMA can reason from their contents.
+
+Imported text is split into stable passage markers (`P0001`, `P0002`, …). The teacher
+should cite these markers and brief quotes for source claims, distinguish those claims
+from outside knowledge, and say when an accessible page provides only metadata or a
+summary rather than the underlying episode/book/video.
+
 ## Core principles
 
 1. **The frontier first.** Start with why the subject exists, what is alive and contested,

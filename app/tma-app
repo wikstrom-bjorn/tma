@@ -1,15 +1,9 @@
 #!/bin/sh
-# Öppnar den senaste lärarkartan i TMA:s lokala HTML-yta.
+# Startar TMA:s lokala lärstudio och bibliotek.
 # Kartorna bor i ~/TMA (override med TMA_HOME).
 set -eu
 HOME_MAPS=${TMA_HOME:-$HOME/TMA}
-MAP=$(ls -t "$HOME_MAPS"/*.md 2>/dev/null | head -1 || true)
-if [ -z "$MAP" ]; then
-    printf 'TMA: inga lärarkartor i %s\n' "$HOME_MAPS" >&2
-    command -v notify-send >/dev/null 2>&1 && notify-send TMA "Inga lärarkartor i $HOME_MAPS"
-    exit 1
-fi
-"$HOME/.local/bin/tma" --serve "$MAP" --port 8765 &
+"$HOME/.local/bin/tma" --studio "$HOME_MAPS" --port 8765 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' INT TERM EXIT
 for _ in $(seq 1 90); do

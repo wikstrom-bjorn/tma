@@ -1,4 +1,8 @@
 learning-map-*.md
+*.source.md
+*.anchors.json
+*.session.json
+answers.jsonl
 *.wav
 dist/
 __pycache__/

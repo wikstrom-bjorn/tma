@@ -2,7 +2,7 @@
 Type=Application
 Name=TMA
 Comment=Teach Me Anything – lokal lärstudio
-Exec=/home/bjorn/.local/bin/tma-app
+Exec=tma-app
 Icon=accessories-dictionary
 Terminal=false
 Categories=Education;
